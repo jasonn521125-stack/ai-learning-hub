@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 领航员 (AI Navigator) — 全景学习手册 & 每日情报雷达</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121931;
+      --card: #161f3b;
+      --card-hover: #1c274a;
+      --border: #26345e;
+      --text: #eef2ff;
+      --muted: #9aa8cc;
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.16);
+      --accent: #a78bfa;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #fb7185;
+      --code-bg: #0d1326;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    html.light {
+      --bg: #f4f7fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f0f5ff;
+      --border: #dbe3f0;
+      --text: #0f172a;
+      --muted: #52627a;
+      --primary: #0284c7;
+      --primary-glow: rgba(2, 132, 199, 0.12);
+      --accent: #7c3aed;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #e11d48;
+      --code-bg: #f1f5f9;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px; color: #fff; font-weight: 700;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .search-input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 13px;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .btn:hover { background: var(--card-hover); border-color: var(--primary); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+    }
+    .btn-primary:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn-success {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    /* Progress pill */
+    .progress-wrap {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .progress-bar-bg {
+      width: 84px; height: 7px; border-radius: 99px;
+      background: var(--border); overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--primary));
+      transition: width 0.3s ease;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 24px 0;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      border: none;
+      background: transparent;
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main container */
+    .container { max-width: 1360px; margin: 0 auto; padding: 22px 24px 60px; }
+    .split-layout {
+      display: grid;
+      grid-template-columns: 295px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .split-layout { grid-template-columns: 1fr; }
+      .sidebar-panel { position: static; }
+    }
+
+    /* Sidebar Cards */
+    .sidebar-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      position: sticky;
+      top: 122px;
+    }
+    .chapter-item {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      margin-bottom: 7px;
+      transition: all 0.15s;
+    }
+    .chapter-item:hover { background: var(--card-hover); }
+    .chapter-item.active {
+      background: var(--primary-glow);
+      border-color: var(--primary);
+    }
+    .chapter-meta-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--muted); margin-bottom: 3px;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .badge-primary { background: var(--primary-glow); color: var(--primary); }
+    .badge-success { background: rgba(52,211,153,0.16); color: var(--success); }
+    .badge-warn { background: rgba(251,191,36,0.16); color: var(--warning); }
+    .badge-danger { background: rgba(251,113,133,0.16); color: var(--danger); }
+
+    /* Content Card */
+    .content-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+    }
+    @media (max-width: 640px) {
+      .content-card { padding: 18px; }
+      .topbar { padding: 10px 14px; }
+      .search-input { width: 100%; }
+      .container { padding: 14px 12px 48px; }
+    }
+
+    /* Markdown Typography */
+    .md-body h1 { font-size: 25px; margin-top: 0; margin-bottom: 14px; line-height: 1.35; }
+    .md-body h2 {
+      font-size: 19px; margin-top: 30px; margin-bottom: 12px;
+      padding-bottom: 7px; border-bottom: 1px solid var(--border);
+      color: var(--primary);
+    }
+    .md-body h3 { font-size: 16px; margin-top: 20px; margin-bottom: 8px; }
+    .md-body p { margin: 10px 0; }
+    .md-body ul, .md-body ol { padding-left: 22px; margin: 10px 0; }
+    .md-body li { margin: 6px 0; }
+    .md-body blockquote {
+      margin: 14px 0; padding: 12px 16px;
+      background: var(--primary-glow);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+    }
+    .md-body code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12.5px;
+      color: var(--primary);
+    }
+    .md-body pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    .md-body pre code { background: transparent; padding: 0; color: var(--text); }
+    .md-body img {
+      max-width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 14px 0;
+      cursor: zoom-in;
+      box-shadow: var(--shadow);
+    }
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    .md-body table {
+      width: 100%; border-collapse: collapse; font-size: 13.5px;
+    }
+    .md-body th, .md-body td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-body th { background: var(--code-bg); font-weight: 700; }
+
+    /* Visual Mermaid Flow Renderer */
+    .flow-diagram {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+    .flow-diagram-header {
+      font-size: 11.5px; color: var(--muted); font-weight: 600;
+      margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+    }
+    .flow-steps {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    }
+    .flow-node {
+      background: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 260px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .flow-arrow { color: var(--primary); font-weight: 700; font-size: 15px; }
+
+    /* Live Patch Box */
+    .live-patch-box {
+      margin-top: 26px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    /* Quiz & Notes Box */
+    .quiz-card {
+      margin-top: 26px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .quiz-opt {
+      display: block; width: 100%; text-align: left;
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 14px; margin-top: 8px; cursor: pointer;
+      font-size: 13.5px; transition: all 0.15s;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-opt.correct { border-color: var(--success); background: rgba(52,211,153,0.15); }
+    .quiz-opt.wrong { border-color: var(--danger); background: rgba(251,113,133,0.15); }
+
+    .notes-area {
+      width: 100%; min-height: 82px; margin-top: 10px;
+      background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; font-family: inherit; font-size: 13px;
+      resize: vertical;
+    }
+
+    /* Grid Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .info-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+
+    .pill-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .pill {
+      padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--primary-glow); color: var(--primary); border-color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; width: 100%; max-width: 520px;
+      box-shadow: var(--shadow);
+    }
+    .form-field { margin-bottom: 14px; }
+    .form-field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%; background: var(--code-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13.5px;
+    }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 120;
+      background: var(--bg-elev); border: 1px solid var(--primary);
+      color: var(--text); padding: 11px 18px; border-radius: 10px;
+      font-size: 13px; box-shadow: var(--shadow); display: none;
+    }
+
+    /* Encrypted Vault Login Gate */
+    .auth-gate {
+      position: fixed; inset: 0; z-index: 200;
+      background: radial-gradient(circle at top right, rgba(56,189,248,0.16), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(167,139,250,0.14), transparent 45%),
+                  var(--bg);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .auth-gate.open { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 420px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 30px 28px; box-shadow: var(--shadow);
+    }
+    .auth-header { text-align: center; margin-bottom: 22px; }
+    .auth-logo {
+      width: 58px; height: 58px; margin: 0 auto 12px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex; align-items: center; justify-content: center; font-size: 29px;
+      box-shadow: 0 8px 24px rgba(56,189,248,0.28);
+    }
+    .auth-input-wrap { position: relative; }
+    .auth-input-wrap input {
+      width: 100%; background: var(--code-bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 44px 12px 14px; font-size: 15px; outline: none;
+    }
+    .auth-input-wrap input:focus { border-color: var(--primary); }
+    .auth-eye {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 16px;
+    }
+    .auth-error {
+      color: var(--danger); font-size: 12.5px; margin-top: 8px; min-height: 18px;
+    }
+    .auth-check {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted);
+      margin: 10px 0 18px; cursor: pointer; user-select: none;
+    }
+    .auth-meta {
+      margin-top: 16px; text-align: center; font-size: 11.5px; color: var(--muted);
+    }
+    body.vault-locked > header,
+    body.vault-locked > nav,
+    body.vault-locked > main { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🧭</div>
+      <div>
+        <div class="brand-title">AI 领航员 · 全景学习手册 & 每日情报雷达</div>
+        <div class="brand-sub" id="subtitleStatus">常青活体知识库 · 14天进阶 + 每日自动反哺</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="progress-wrap" title="14天模块学习打卡进度">
+        <span id="progressText">进度 0/8</span>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      </div>
+      <input type="text" id="globalSearch" class="search-input" placeholder="🔍 搜概念 / 模型 / LibTV / MCP..." />
+      <button class="btn" id="btnFetchLive" onclick="triggerLiveFetch()">🔄 实时抓取全球动态</button>
+      <button class="btn" id="btnOpenPatch" onclick="openPatchModal()">➕ 打知识补丁</button>
+      <button class="btn" id="btnLockVault" style="display:none;" onclick="lockVault()">🔒 锁定退出</button>
+      <button class="btn" onclick="toggleTheme()" id="btnTheme">☀️ 浅色</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="handbook" onclick="switchTab('handbook')">📚 14天循序渐进手册</button>
+    <button class="nav-tab" data-tab="daily" onclick="switchTab('daily')">📡 每日 AI 情报日报</button>
+    <button class="nav-tab" data-tab="live" onclick="switchTab('live')">🌐 全球实时采集 & 视频社交雷达</button>
+    <button class="nav-tab" data-tab="compass" onclick="switchTab('compass')">🏛️ 2026 权威公司与模型选型罗盘</button>
+    <button class="nav-tab" data-tab="patches" onclick="switchTab('patches')">🔄 手册自动修补记录</button>
+  </nav>
+
+  <main class="container" id="mainContainer"></main>
+
+  <!-- Image Lightbox -->
+  <div class="modal-backdrop" id="imgModal" onclick="this.classList.remove('open')">
+    <img id="imgModalTarget" src="" alt="Preview" style="max-width:92vw;max-height:90vh;border-radius:12px;border:1px solid var(--border);" />
+  </div>
+
+  <!-- Add Patch Modal -->
+  <div class="modal-backdrop" id="patchModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0">🔄 向《AI 领域学习手册》打入新补丁</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:-6px">发现重磅新模型或新工具？一键写入对应章节的动态演进补丁区（本地服务模式下直接持久化修改 Markdown 原文）。</p>
+      <div class="form-field">
+        <label>目标章节</label>
+        <select id="patchChapter"></select>
+      </div>
+      <div class="form-field">
+        <label>补丁标题（如：Gemini 4 Neon 2 正式公测）</label>
+        <input type="text" id="patchTitle" placeholder="输入简明动态标题..." />
+      </div>
+      <div class="form-field">
+        <label>核心功能与知识要点</label>
+        <textarea id="patchContent" rows="3" placeholder="用 1~3 句话记录它的核心突破与适用场景..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn" onclick="document.getElementById('patchModal').classList.remove('open')">取消</button>
+        <button class="btn btn-primary" onclick="submitPatch()">确认写入手册</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <!-- Encrypted Cloud Vault Login Gate -->
+  <div class="auth-gate" id="authGate">
+    <form class="auth-card" id="authForm" onsubmit="handleVaultLogin(event)">
+      <div class="auth-header">
+        <div class="auth-logo">🧭</div>
+        <h2 style="margin:0 0 6px;font-size:20px;">AI 领航员 · 安全登录</h2>
+        <div style="font-size:12.5px;color:var(--muted);">个人学习手册 & 每日情报雷达 · AES-256 端到端加密</div>
+      </div>
+      <div class="form-field" style="margin-bottom:6px;">
+        <label for="vaultPassword">访问口令</label>
+        <div class="auth-input-wrap">
+          <input type="password" id="vaultPassword" autocomplete="current-password" placeholder="请输入你的个人访问口令..." required />
+          <button type="button" class="auth-eye" id="togglePwdBtn" onclick="togglePwdVisibility()" title="显示/隐藏口令">👁️</button>
+        </div>
+        <div class="auth-error" id="authError"></div>
+      </div>
+      <label class="auth-check">
+        <input type="checkbox" id="rememberVault" checked />
+        <span>本设备 30 天内免密自动解锁（随时可点右上角锁定）</span>
+      </label>
+      <button type="submit" class="btn btn-primary" id="btnVaultSubmit" style="width:100%;justify-content:center;padding:11px;font-size:14.5px;">
+        🔓 解锁进入学习中心
+      </button>
+      <div class="auth-meta" id="vaultMetaHint">🔐 所有内容均在浏览器本地解密，不会向任何第三方发送口令</div>
+    </form>
+  </div>
+
+  <script>window.AI_HUB_VAULT_MODE = true;</script>
+  <script>
+    const MODEL_COMPASS = [
+      { org: "Google DeepMind", region: "美国 · 全栈霸主", models: "Gemini 4 Carbon / Neon / Helium · Nano Banana 3 · Genie 4", tags: ["agent", "image", "world"], badge: "全模态旗舰", desc: "原生 100 万 Token 上下文与超强中途可控性（Steerability）；Nano Banana 3 支持多图层透明拆解生图；Genie 4 开启 24FPS 实时交互 3D 世界模型。另社区于 12 月底追踪到 gemini-4-neon-2 测试标识。" },
+      { org: "OpenAI", region: "美国 · 推理先锋", models: "GPT-6.3 Astra · GPT-Ada (Voyager) · GPT-6.2 Cyber", tags: ["agent"], badge: "高阶工程/科研", desc: "GPT-6.3 Astra 主打高复杂度软件工程与终端执行；12月21日通过 Voyager 计划受邀预览 GPT-Ada（辅助芯片物理布局与 GPU 内核优化）。消费级 Sora 已关停转为内部世界模型研究。" },
+      { org: "Anthropic", region: "美国 · 安全与代码美学", models: "Claude Opus 5.6 · Claude Sonnet 5.6 · Claude 3D Builds", tags: ["agent", "world"], badge: "MCP 缔造者", desc: "12月21日推送 5.6 系列且加量不加价（Sonnet 5.6 成免费默认），长文档严谨写作与大型代码库重构标杆；新上线 Claude 3D Builds 支持草图直出物理仿真 3D 模型。" },
+      { org: "DeepSeek (深度求索)", region: "中国 · 开源架构标杆", models: "DeepSeek-V4 · DeepSeek-V4.1-Flash-1214", tags: ["open", "agent"], badge: "极致性价比", desc: "12月中旬更新 V4.1-Flash-1214，跨混合算力训练，以极低 API 成本提供媲美闭源旗舰的代码与 Agent 推理实力，全球开源社区风向标。" },
+      { org: "阿里通义 (Qwen)", region: "中国 · 全尺寸开源王者", models: "Qwen4-Max (2.4T MoE) · Qwen-Image · Wan 万相", tags: ["open", "agent", "image"], badge: "2.4万亿稀疏MoE", desc: "Qwen4-Max 采用约 2.4 万亿总参数稀疏混合专家架构，兼顾顶级智商与低推理成本；中小尺寸开源模型是本地私人电脑部署的首选。" },
+      { org: "字节跳动 (Seed / 豆包)", region: "中国 · 多模态音视频巨头", models: "Seedance 2.6 & 2.6 Flash · Dola-Seed Audio 1.5", tags: ["video"], badge: "50图参考音画同出", desc: "12月18日重磅升级！支持一次性输入 30~50 张参考素材锁定角色与服装不穿帮，直出最长 30 秒 4K 音画同步大片，短剧与 MV 工业级神器。" },
+      { org: "快手可灵 (Kling AI)", region: "中国 · 影视级视频领跑", models: "Kling 4.0 / 4.5 (支持 Antigravity MCP)", tags: ["video"], badge: "原生 4K HDR", desc: "以物理运动真实感、原生 4K HDR 与大师级镜头轨迹控制（Motion Control）著称，已在你的 Antigravity 中挂载官方 MCP 插件可直接调用。" },
+      { org: "LibTV & Lovart", region: "AI 导演与设计工作台", models: "LibTV (含 libtv-skills) · Lovart Design Agent", tags: ["video", "image", "agent"], badge: "无限画布 + Skill", desc: "把剧本、分镜故事板、无限画布与 Seedance 2.6 / Kling 等模型融为一体，并开放标准 SKILL.md 让智能体自动跑通影视与品牌设计全流程。" },
+      { org: "xAI", region: "美国 · 超算极速迭代", models: "Grok 4.8 · Grok Imagine Image 2.0", tags: ["agent", "image"], badge: "实时 X 舆情", desc: "依托 Colossus 超级算力集群快速向 Grok 5 演进，独家打通 X (Twitter) 全球一手实时讨论流。" },
+      { org: "Midjourney", region: "美国 · 视觉审美标杆", models: "Midjourney V7 / V8 世代 Web Studio", tags: ["image"], badge: "商业光影天花板", desc: "保持顶级电影感构图、艺术插画与商业摄影质感，渲染耗时缩短至 15 秒内，网页端画布精修体验成熟。" }
+    ];
+
+    const SOCIAL_RADAR_PORTALS = [
+      { platform: "YouTube 深度频道", icon: "▶️", name: "AI Explained / Two Minute Papers / Karpathy", desc: "一手大模型基准拆解、前沿论文可视化与底层教学。提示：复制视频链接可让 gemini-api 直接做中文精读总结！", links: [
+        { label: "搜今日 AI Model 实测", url: "https://www.youtube.com/results?search_query=AI+new+model+December+2026&sp=CAI%253D" },
+        { label: "AI Explained 频道", url: "https://www.youtube.com/@aiexplained-official" },
+        { label: "Two Minute Papers", url: "https://www.youtube.com/@TwoMinutePapers" }
+      ]},
+      { platform: "Bilibili 中文实测区", icon: "📺", name: "跟李沐学AI / AIGC视频工作流实测榜", desc: "国内最活跃的 Seedance 2.6、Kling 4.5、LibTV 分镜横评与 MCP / Agent 保姆级实战教程社区。", links: [
+        { label: "B站今日 AI 最新视频", url: "https://search.bilibili.com/all?keyword=AI%E5%A4%A7%E6%A8%A1%E5%9E%8B+MCP+Agent&order=pubdate" },
+        { label: "B站 Seedance / LibTV 实测", url: "https://search.bilibili.com/all?keyword=Seedance+LibTV&order=pubdate" },
+        { label: "跟李沐学AI", url: "https://space.bilibili.com/1567748478" }
+      ]},
+      { platform: "X (Twitter) 一手快讯", icon: "𝕏", name: "实验室掌门人与独立评测天梯", desc: "全球新模型官宣、API 隐藏测试标识符（如 Neon 2）与安全治理辩论的第一现场。", links: [
+        { label: "Artificial Analysis 天梯榜", url: "https://artificialanalysis.ai/" },
+        { label: "Chatbot / Agent Arena 盲测榜", url: "https://lmarena.ai/" },
+        { label: "X 热门 AI 讨论检索", url: "https://x.com/search?q=(GPT-Ada%20OR%20%22Gemini%204%22%20OR%20%22Claude%205.6%22%20OR%20Seedance%20OR%20MCP)&f=live" }
+      ]}
+    ];
+
+    let state = {
+      tab: "handbook",
+      data: window.AI_HUB_DATA || { chapters: [], reports: [], live_feeds: { items: [], sources: [] }, patch_history: [], user_progress: { completed_chapters: [], notes: {} } },
+      activeChapterId: "01",
+      activeReportIdx: 0,
+      reportGradeFilter: "all",
+      livePlatformFilter: "all",
+      compassFilter: "all",
+      searchQuery: "",
+      quizAnswers: {}
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.toggle("light");
+      document.getElementById("btnTheme").textContent = isLight ? "🌙 深色" : "☀️ 浅色";
+      localStorage.setItem("ai_nav_theme", isLight ? "light" : "dark");
+    }
+
+    const VAULT_SESSION_KEY = "ai_nav_vault_session_v1";
+    let cachedVaultPayload = null;
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function bytesToB64(bytes) {
+      let s = "";
+      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+      return btoa(s);
+    }
+
+    function togglePwdVisibility() {
+      const inp = document.getElementById("vaultPassword");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+
+    async function deriveVaultKey(passphrase, saltB64, iterations) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        "raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: b64ToBytes(saltB64), iterations, hash: "SHA-256" },
+        baseKey,
+        { name: "AES-GCM", length: 256 },
+        true,
+        ["decrypt"]
+      );
+    }
+
+    async function decryptVaultWithKey(vault, aesKey) {
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv: b64ToBytes(vault.iv) },
+        aesKey,
+        b64ToBytes(vault.ct)
+      );
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function applyVaultUnlockedUI(data) {
+      const localProg = JSON.parse(localStorage.getItem("ai_nav_progress") || "null");
+      if (localProg) {
+        const localLen = (localProg.completed_chapters || []).length + Object.keys(localProg.notes || {}).length;
+        const remoteLen = (data.user_progress?.completed_chapters || []).length + Object.keys(data.user_progress?.notes || {}).length;
+        if (localLen >= remoteLen) data.user_progress = localProg;
+      }
+      state.data = data;
+      document.body.classList.remove("vault-locked");
+      document.getElementById("authGate").classList.remove("open");
+      document.getElementById("btnFetchLive").style.display = "none";
+      document.getElementById("btnLockVault").style.display = "inline-flex";
+      if (data.generated_at) {
+        document.getElementById("subtitleStatus").textContent = `云端加密版 · 最新情报同步：${data.generated_at}`;
+      }
+      updateProgressUI();
+      populatePatchChapters();
+      render();
+    }
+
+    function lockVault() {
+      localStorage.removeItem(VAULT_SESSION_KEY);
+      state.data = { chapters: [], reports: [], live_feeds: { items: [], sources: [] }, patch_history: [], user_progress: { completed_chapters: [], notes: {} } };
+      document.getElementById("mainContainer").innerHTML = "";
+      document.getElementById("vaultPassword").value = "";
+      document.getElementById("authError").textContent = "";
+      document.body.classList.add("vault-locked");
+      document.getElementById("authGate").classList.add("open");
+      setTimeout(() => document.getElementById("vaultPassword").focus(), 60);
+    }
+
+    async function handleVaultLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("authError");
+      const btn = document.getElementById("btnVaultSubmit");
+      const pwd = document.getElementById("vaultPassword").value.trim();
+      if (!pwd || !cachedVaultPayload) return;
+
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在本地解密验证...";
+      try {
+        const aesKey = await deriveVaultKey(pwd, cachedVaultPayload.salt, cachedVaultPayload.iter);
+        const decrypted = await decryptVaultWithKey(cachedVaultPayload, aesKey);
+        if (document.getElementById("rememberVault").checked) {
+          const rawKey = new Uint8Array(await crypto.subtle.exportKey("raw", aesKey));
+          localStorage.setItem(VAULT_SESSION_KEY, JSON.stringify({
+            salt: cachedVaultPayload.salt,
+            key: bytesToB64(rawKey),
+            expires: Date.now() + 30 * 24 * 3600 * 1000
+          }));
+        } else {
+          localStorage.removeItem(VAULT_SESSION_KEY);
+        }
+        applyVaultUnlockedUI(decrypted);
+        showToast("🔓 验证通过，欢迎回到 AI 领航员！");
+      } catch (_) {
+        errEl.textContent = "❌ 口令不正确，请核对大小写后重新输入";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 解锁进入学习中心";
+      }
+    }
+
+    async function initVaultMode() {
+      document.body.classList.add("vault-locked");
+      document.getElementById("authGate").classList.add("open");
+      if (!window.crypto || !window.crypto.subtle) {
+        document.getElementById("authError").textContent = "⚠️ 当前页面非 HTTPS 安全环境，浏览器无法启用加密解锁，请通过 HTTPS 网址打开。";
+        return;
+      }
+      try {
+        const resp = await fetch(`./hub_vault.enc.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        cachedVaultPayload = await resp.json();
+        if (cachedVaultPayload.updated_at) {
+          document.getElementById("vaultMetaHint").textContent = `🔐 最新情报同步：${cachedVaultPayload.updated_at} · 全程浏览器本地解密`;
+        }
+        // Try remembered session key if salt matches and not expired
+        const saved = JSON.parse(localStorage.getItem(VAULT_SESSION_KEY) || "null");
+        if (saved && saved.salt === cachedVaultPayload.salt && saved.expires > Date.now() && saved.key) {
+          try {
+            const aesKey = await crypto.subtle.importKey(
+              "raw", b64ToBytes(saved.key), { name: "AES-GCM" }, false, ["decrypt"]
+            );
+            const decrypted = await decryptVaultWithKey(cachedVaultPayload, aesKey);
+            applyVaultUnlockedUI(decrypted);
+            return;
+          } catch (_) {
+            localStorage.removeItem(VAULT_SESSION_KEY);
+          }
+        }
+        setTimeout(() => document.getElementById("vaultPassword").focus(), 80);
+      } catch (err) {
+        document.getElementById("authError").textContent = "⚠️ 加载加密数据包失败，请稍后刷新页面重试。";
+      }
+    }
+
+    async function initApp() {
+      if (localStorage.getItem("ai_nav_theme") === "light") {
+        document.documentElement.classList.add("light");
+        document.getElementById("btnTheme").textContent = "🌙 深色";
+      }
+      document.getElementById("globalSearch").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value.trim();
+        render();
+      });
+
+      if (window.AI_HUB_VAULT_MODE) {
+        await initVaultMode();
+        return;
+      }
+
+      // Merge local progress backup
+      const localProg = JSON.parse(localStorage.getItem("ai_nav_progress") || "null");
+      if (localProg) {
+        state.data.user_progress = localProg;
+      }
+      if (location.protocol.startsWith("http")) {
+        try {
+          const resp = await fetch("/api/data");
+          if (resp.ok) {
+            const fresh = await resp.json();
+            if (localProg && (localProg.completed_chapters || []).length > (fresh.user_progress?.completed_chapters || []).length) {
+              fresh.user_progress = localProg;
+            }
+            state.data = fresh;
+          }
+        } catch (_) {}
+      }
+      updateProgressUI();
+      populatePatchChapters();
+      render();
+    }
+
+    function updateProgressUI() {
+      const total = state.data.chapters.length || 8;
+      const done = (state.data.user_progress?.completed_chapters || []).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("progressText").textContent = `已打卡 ${done}/${total} (${pct}%)`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    async function saveProgress() {
+      localStorage.setItem("ai_nav_progress", JSON.stringify(state.data.user_progress));
+      updateProgressUI();
+      if (location.protocol.startsWith("http")) {
+        try {
+          await fetch("/api/progress", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.data.user_progress)
+          });
+        } catch (_) {}
+      }
+    }
+
+    function toggleChapterComplete(chId) {
+      const list = state.data.user_progress.completed_chapters || [];
+      const idx = list.indexOf(chId);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast("已取消本章打卡状态");
+      } else {
+        list.push(chId);
+        showToast("🎉 太棒了！已完成本章打卡，继续保持！");
+      }
+      state.data.user_progress.completed_chapters = list;
+      saveProgress();
+      render();
+    }
+
+    function saveChapterNote(chId, val) {
+      if (!state.data.user_progress.notes) state.data.user_progress.notes = {};
+      state.data.user_progress.notes[chId] = val;
+      saveProgress();
+      showToast("💾 学习笔记已自动保存");
+    }
+
+    async function triggerLiveFetch() {
+      const btn = document.getElementById("btnFetchLive");
+      if (!location.protocol.startsWith("http")) {
+        showToast("💡 当前为离线文件预览模式；双击运行项目目录的 start_hub.bat 即可在网页上一键联网拉取！");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在抓取全球信源...";
+      try {
+        const resp = await fetch("/api/fetch-live", { method: "POST" });
+        const res = await resp.json();
+        if (res.ok) {
+          state.data = res.data;
+          state.tab = "live";
+          updateNavTabs();
+          render();
+          showToast(`✅ 成功同步 ${state.data.live_feeds.total_items} 条全球最新 AI 动态！`);
+        }
+      } catch (e) {
+        showToast("⚠️ 拉取失败，请确认本地服务 start_hub.bat 正在运行");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔄 实时抓取全球动态";
+      }
+    }
+
+    function populatePatchChapters() {
+      const sel = document.getElementById("patchChapter");
+      sel.innerHTML = (state.data.chapters || []).map(c =>
+        `<option value="${c.id}">[${c.days}] ${escapeHtml(c.title)}</option>`
+      ).join("");
+    }
+
+    function openPatchModal(defaultChapterId) {
+      populatePatchChapters();
+      if (defaultChapterId) document.getElementById("patchChapter").value = defaultChapterId;
+      document.getElementById("patchModal").classList.add("open");
+    }
+
+    async function submitPatch() {
+      const chapter_id = document.getElementById("patchChapter").value;
+      const title = document.getElementById("patchTitle").value.trim();
+      const content = document.getElementById("patchContent").value.trim();
+      if (!title || !content) {
+        showToast("请填写补丁标题和内容");
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      if (location.protocol.startsWith("http")) {
+        try {
+          const resp = await fetch("/api/patch", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chapter_id, date: today, title, content })
+          });
+          const res = await resp.json();
+          if (res.ok) {
+            state.data = res.data;
+            document.getElementById("patchModal").classList.remove("open");
+            document.getElementById("patchTitle").value = "";
+            document.getElementById("patchContent").value = "";
+            render();
+            showToast("✅ 补丁已永久写入对应 Markdown 章节与时间线！");
+            return;
+          }
+        } catch (_) {}
+      }
+      // Offline fallback in memory
+      const ch = state.data.chapters.find(c => c.id === chapter_id);
+      if (ch) {
+        const line = `**[${today} · ${title}]**：${content}`;
+        ch.patches.push(line);
+        ch.markdown += `\n- ${line}\n`;
+        state.data.patch_history.unshift({
+          id: "local-" + Date.now(),
+          date: today,
+          chapter_id,
+          chapter_file: ch.file,
+          title,
+          content
+        });
+      }
+      document.getElementById("patchModal").classList.remove("open");
+      render();
+      showToast("✅ 已在当前会话预览补丁（启动 start_hub.bat 可永久写入原文件）");
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      state.searchQuery = "";
+      document.getElementById("globalSearch").value = "";
+      updateNavTabs();
+      render();
+    }
+
+    function updateNavTabs() {
+      document.querySelectorAll(".nav-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === state.tab);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function formatInline(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) =>
+        `<img src="${src}" alt="${alt}" onclick="zoomImg('${src}')" title="点击放大查看高清原图" />`
+      );
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      return s;
+    }
+
+    function renderMermaidAsCards(code) {
+      const nodes = [];
+      const seen = new Set();
+      const labelRegex = /\["?([^"\]]+)"?\]|\("?([^"\)]+)"?\)|\{"?([^"\}]+)"?\}/g;
+      let m;
+      while ((m = labelRegex.exec(code)) !== null) {
+        const raw = (m[1] || m[2] || m[3] || "").replace(/<br\s*\/?>/gi, " · ").trim();
+        if (raw && !seen.has(raw)) {
+          seen.add(raw);
+          nodes.push(raw);
+        }
+      }
+      if (!nodes.length) {
+        // Sequence diagram fallback
+        const lines = code.split("\n").map(l => l.trim()).filter(l => l.includes("->>") || l.includes("-->>"));
+        if (lines.length) {
+          return `<div class="flow-diagram">
+            <div class="flow-diagram-header">⚡ 智能体协作时序图解</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              ${lines.map(l => `<div class="flow-node" style="max-width:100%">${escapeHtml(l.replace(/--?>>/g, " ➔ "))}</div>`).join("")}
+            </div>
+          </div>`;
+        }
+        return `<pre><code>${escapeHtml(code)}</code></pre>`;
+      }
+      return `<div class="flow-diagram">
+        <div class="flow-diagram-header">🗺️ 核心演进与逻辑架构图解</div>
+        <div class="flow-steps">
+          ${nodes.map((n, idx) => `<div class="flow-node">${escapeHtml(n)}</div>${idx < nodes.length - 1 ? '<span class="flow-arrow">➔</span>' : ''}`).join("")}
+        </div>
+      </div>`;
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "";
+      // Highlight LIVE_PATCHES block
+      let pre = md.replace(/<!-- LIVE_PATCHES_START -->([\s\S]*?)<!-- LIVE_PATCHES_END -->/g, (_, inner) => {
+        return `\n:::LIVEPATCH_START:::\n${inner.trim()}\n:::LIVEPATCH_END:::\n`;
+      });
+
+      const lines = pre.split(/\r?\n/);
+      let html = "";
+      let i = 0;
+      let inList = null;
+
+      function closeList() {
+        if (inList) { html += `</${inList}>`; inList = null; }
+      }
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        if (line.trim() === ":::LIVEPATCH_START:::") {
+          closeList();
+          html += `<div class="live-patch-box">`;
+          i++; continue;
+        }
+        if (line.trim() === ":::LIVEPATCH_END:::") {
+          closeList();
+          html += `</div>`;
+          i++; continue;
+        }
+
+        // Fenced code
+        if (line.trim().startsWith("```")) {
+          closeList();
+          const lang = line.trim().slice(3).trim().toLowerCase();
+          const buf = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith("```")) {
+            buf.push(lines[i]);
+            i++;
+          }
+          i++;
+          if (lang === "mermaid") {
+            html += renderMermaidAsCards(buf.join("\n"));
+          } else {
+            html += `<pre><code>${escapeHtml(buf.join("\n"))}</code></pre>`;
+          }
+          continue;
+        }
+
+        // Table
+        if (line.trim().startsWith("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+          closeList();
+          const parseRow = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html += `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${formatInline(h)}</th>`).join("")}</tr></thead><tbody>${
+            rows.map(r => `<tr>${r.map(c => `<td>${formatInline(c.replace(/&lt;br\/?&gt;|<br\s*\/?>/gi, "<br/>"))}</td>`).join("")}</tr>`).join("")
+          }</tbody></table></div>`;
+          continue;
+        }
+
+        if (/^---+$/.test(line.trim())) {
+          closeList();
+          html += `<hr style="border:none;border-top:1px solid var(--border);margin:22px 0;" />`;
+          i++; continue;
+        }
+
+        const hMatch = line.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          closeList();
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${formatInline(hMatch[2])}</h${lvl}>`;
+          i++; continue;
+        }
+
+        if (line.trim().startsWith(">")) {
+          closeList();
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith(">")) {
+            qLines.push(lines[i].trim().replace(/^>\s?/, ""));
+            i++;
+          }
+          html += `<blockquote>${qLines.map(formatInline).join("<br/>")}</blockquote>`;
+          continue;
+        }
+
+        const ulMatch = line.match(/^\s*[-*]\s+(.+)$/);
+        if (ulMatch) {
+          if (inList !== "ul") { closeList(); html += "<ul>"; inList = "ul"; }
+          html += `<li>${formatInline(ulMatch[1])}</li>`;
+          i++; continue;
+        }
+
+        const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+        if (olMatch) {
+          if (inList !== "ol") { closeList(); html += "<ol>"; inList = "ol"; }
+          html += `<li>${formatInline(olMatch[1])}</li>`;
+          i++; continue;
+        }
+
+        if (!line.trim()) {
+          closeList();
+          i++; continue;
+        }
+
+        closeList();
+        html += `<p>${formatInline(line)}</p>`;
+        i++;
+      }
+      closeList();
+      return html;
+    }
+
+    function zoomImg(src) {
+      document.getElementById("imgModalTarget").src = src;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    function answerQuiz(chId, idx) {
+      state.quizAnswers[chId] = idx;
+      render();
+    }
+
+    function renderSearchOverlay() {
+      const q = state.searchQuery.toLowerCase();
+      const hits = [];
+      (state.data.chapters || []).forEach(c => {
+        if (c.title.toLowerCase().includes(q) || c.markdown.toLowerCase().includes(q)) {
+          const pos = c.markdown.toLowerCase().indexOf(q);
+          const snippet = pos >= 0 ? c.markdown.slice(Math.max(0, pos - 40), pos + 110) : c.title;
+          hits.push({ type: "手册章节", badge: c.days, title: c.title, snippet, action: () => { state.searchQuery = ""; document.getElementById("globalSearch").value = ""; state.tab = "handbook"; state.activeChapterId = c.id; updateNavTabs(); render(); } });
+        }
+      });
+      (state.data.reports || []).forEach((r, idx) => {
+        if (r.title.toLowerCase().includes(q) || r.markdown.toLowerCase().includes(q)) {
+          const pos = r.markdown.toLowerCase().indexOf(q);
+          const snippet = pos >= 0 ? r.markdown.slice(Math.max(0, pos - 40), pos + 110) : r.title;
+          hits.push({ type: "每日情报日报", badge: r.date, title: r.title, snippet, action: () => { state.searchQuery = ""; document.getElementById("globalSearch").value = ""; state.tab = "daily"; state.activeReportIdx = idx; updateNavTabs(); render(); } });
+        }
+      });
+      (state.data.live_feeds?.items || []).forEach(item => {
+        if ((item.title + " " + item.summary).toLowerCase().includes(q)) {
+          hits.push({ type: item.source, badge: item.meta, title: item.title, snippet: item.summary, url: item.url });
+        }
+      });
+
+      const container = document.getElementById("mainContainer");
+      container.innerHTML = `
+        <div class="content-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 style="margin:0">🔍 搜索结果：「${escapeHtml(state.searchQuery)}」（共 ${hits.length} 条匹配）</h2>
+            <button class="btn" onclick="state.searchQuery='';document.getElementById('globalSearch').value='';render();">清除搜索</button>
+          </div>
+          ${hits.length === 0 ? `<p style="color:var(--muted)">未找到匹配内容，试试搜索 <code>AGI</code>、<code>GPT-Ada</code>、<code>Seedance</code>、<code>LibTV</code>、<code>MCP</code> 或 <code>MoE</code>。</p>` : `
+            <div class="grid-3" id="searchHitsGrid"></div>
+          `}
+        </div>
+      `;
+      const grid = document.getElementById("searchHitsGrid");
+      if (grid) {
+        hits.forEach((h, i) => {
+          const div = document.createElement("div");
+          div.className = "info-card";
+          div.style.cursor = "pointer";
+          div.innerHTML = `
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                <span class="badge badge-primary">${escapeHtml(h.type)}</span>
+                <span style="font-size:11.5px;color:var(--muted)">${escapeHtml(h.badge)}</span>
+              </div>
+              <div style="font-weight:700;margin-bottom:6px;">${escapeHtml(h.title)}</div>
+              <div style="font-size:12.5px;color:var(--muted)">...${escapeHtml(h.snippet.replace(/[#*`>|]/g, ""))}...</div>
+            </div>
+          `;
+          div.onclick = () => h.url ? window.open(h.url, "_blank") : h.action();
+          grid.appendChild(div);
+        });
+      }
+    }
+
+    function renderHandbookTab() {
+      const chapters = state.data.chapters || [];
+      const active = chapters.find(c => c.id === state.activeChapterId) || chapters[0];
+      if (!active) return `<div class="content-card">暂无手册章节数据</div>`;
+      const doneList = state.data.user_progress?.completed_chapters || [];
+      const isDone = doneList.includes(active.id);
+      const savedNote = (state.data.user_progress?.notes || {})[active.id] || "";
+      const chosen = state.quizAnswers[active.id];
+      const quiz = active.quiz;
+
+      return `
+        <div class="split-layout">
+          <aside class="sidebar-panel">
+            <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px;padding:0 4px;">
+              📅 14 天循序渐进课程目录
+            </div>
+            ${chapters.map(c => {
+              const checked = doneList.includes(c.id);
+              return `
+                <div class="chapter-item ${c.id === active.id ? 'active' : ''}" onclick="state.activeChapterId='${c.id}';render();window.scrollTo({top:0,behavior:'smooth'})">
+                  <div class="chapter-meta-row">
+                    <span>${escapeHtml(c.days)} · ${escapeHtml(c.category)}</span>
+                    <span>${checked ? '✅ 已学' : (c.patches?.length ? `<span class="badge badge-success">🔄 ${c.patches.length}</span>` : '')}</span>
+                  </div>
+                  <div style="font-size:13.5px;font-weight:600;line-height:1.4;">${escapeHtml(c.title.replace(/^第.章（[^）]+）：/, ""))}</div>
+                </div>
+              `;
+            }).join("")}
+          </aside>
+
+          <section class="content-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-primary">${escapeHtml(active.days)}</span>
+                <span class="badge badge-warn">${escapeHtml(active.category)}</span>
+                ${active.patches?.length ? `<span class="badge badge-success">🔄 已融入 ${active.patches.length} 条实时补丁</span>` : ''}
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn" onclick="openPatchModal('${active.id}')">➕ 为本章打补丁</button>
+                <button class="btn ${isDone ? 'btn-success' : 'btn-primary'}" onclick="toggleChapterComplete('${active.id}')">
+                  ${isDone ? '✅ 已打卡完成（点击取消）' : '🎯 标记本章已学完'}
+                </button>
+              </div>
+            </div>
+
+            <article class="md-body">${renderMarkdown(active.markdown)}</article>
+
+            ${quiz ? `
+              <div class="quiz-card">
+                <div style="font-weight:700;font-size:15px;margin-bottom:6px;">🧠 本章 1 分钟通关自测</div>
+                <div style="font-size:14px;margin-bottom:10px;">${escapeHtml(quiz.question)}</div>
+                ${quiz.options.map((opt, idx) => {
+                  let cls = "quiz-opt";
+                  if (chosen !== undefined) {
+                    if (idx === quiz.answer) cls += " correct";
+                    else if (idx === chosen) cls += " wrong";
+                  }
+                  return `<button class="${cls}" onclick="answerQuiz('${active.id}', ${idx})">${String.fromCharCode(65 + idx)}. ${escapeHtml(opt)}</button>`;
+                }).join("")}
+                ${chosen !== undefined ? `
+                  <div style="margin-top:12px;font-size:13px;padding:10px 12px;border-radius:8px;background:var(--card);border-left:3px solid ${chosen === quiz.answer ? 'var(--success)' : 'var(--warning)'};">
+                    <strong>${chosen === quiz.answer ? '🎉 回答正确！' : '💡 再想一想：'}</strong> ${escapeHtml(quiz.explain)}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <div class="quiz-card" style="margin-top:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:700;font-size:14px;">📝 我的本章学习心得 / 待试工具记录</span>
+                <span style="font-size:11.5px;color:var(--muted)">失焦自动保存</span>
+              </div>
+              <textarea class="notes-area" placeholder="记录你今天学到的启发，或者周末想试玩的提示词..." onblur="saveChapterNote('${active.id}', this.value)">${escapeHtml(savedNote)}</textarea>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function filterReportByGrade(md, grade) {
+      if (grade === "all") return md;
+      const sections = md.split(/\n(?=##\s)/);
+      const header = sections[0];
+      const mapKey = { S: "🔴 S级", A: "🟡 A级", B: "🟢 B级" }[grade];
+      const matched = sections.filter(s => s.includes(mapKey) || s.includes("🔄 本期自动同步"));
+      return [header, ...matched].join("\n\n");
+    }
+
+    function renderDailyTab() {
+      const reports = state.data.reports || [];
+      const active = reports[state.activeReportIdx] || reports[0];
+      if (!active) return `<div class="content-card">暂无日报数据</div>`;
+      const filteredMd = filterReportByGrade(active.markdown, state.reportGradeFilter);
+
+      return `
+        <div class="split-layout">
+          <aside class="sidebar-panel">
+            <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:10px;">📆 历史情报日报归档</div>
+            ${reports.map((r, idx) => `
+              <div class="chapter-item ${idx === state.activeReportIdx ? 'active' : ''}" onclick="state.activeReportIdx=${idx};render()">
+                <div class="chapter-meta-row"><span>📅 ${escapeHtml(r.date)}</span><span class="badge badge-primary">已反哺手册</span></div>
+                <div style="font-size:13.5px;font-weight:600;">${escapeHtml(r.title.replace(/^📡\s*/, ""))}</div>
+              </div>
+            `).join("")}
+            <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--code-bg);font-size:12px;color:var(--muted);">
+              💡 <strong>如何每天自动生成新一期？</strong><br/>
+              启用 Antigravity 每日定时自动化任务，或直接在对话中对 AI 说：<br/>
+              <code>按 ai-daily-radar 技能更新今天的 AI 日报并修补手册</code>
+            </div>
+          </aside>
+
+          <section class="content-card">
+            <div class="pill-bar">
+              <button class="pill ${state.reportGradeFilter === 'all' ? 'active' : ''}" onclick="state.reportGradeFilter='all';render()">全部情报层级</button>
+              <button class="pill ${state.reportGradeFilter === 'S' ? 'active' : ''}" onclick="state.reportGradeFilter='S';render()">🔴 只看 S级（旗舰与范式突破）</button>
+              <button class="pill ${state.reportGradeFilter === 'A' ? 'active' : ''}" onclick="state.reportGradeFilter='A';render()">🟡 只看 A级（新插件/Skill/生图视频）</button>
+              <button class="pill ${state.reportGradeFilter === 'B' ? 'active' : ''}" onclick="state.reportGradeFilter='B';render()">🟢 只看 B级（行业与多平台热议）</button>
+            </div>
+            <article class="md-body">${renderMarkdown(filteredMd)}</article>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderLiveTab() {
+      const feeds = state.data.live_feeds || { items: [], sources: [], fetched_at: "未知" };
+      const items = (feeds.items || []).filter(it => state.livePlatformFilter === "all" || it.platform === state.livePlatformFilter);
+
+      return `
+        <div style="margin-bottom:26px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:20px;">🎬 多平台 AI 视频与社交情报直通台（YouTube / B站 / X）</h2>
+              <div style="font-size:13px;color:var(--muted)">一键直达高信噪比一手评测频道与实时搜索流，告别营销号信息噪音</div>
+            </div>
+          </div>
+          <div class="grid-3">
+            ${SOCIAL_RADAR_PORTALS.map(p => `
+              <div class="info-card">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <span style="font-size:20px;">${p.icon}</span>
+                    <span style="font-weight:700;font-size:15px;">${escapeHtml(p.platform)}</span>
+                  </div>
+                  <div style="font-size:13px;font-weight:600;color:var(--primary);margin-bottom:6px;">${escapeHtml(p.name)}</div>
+                  <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">${escapeHtml(p.desc)}</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                  ${p.links.map(l => `<a class="btn" style="font-size:12px;padding:5px 10px;" href="${l.url}" target="_blank" rel="noopener">${escapeHtml(l.label)} ↗</a>`).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="content-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+            <div>
+              <h2 style="margin:0;font-size:19px;">⚡ 实时自动抓取流（论文 / GitHub MCP & Skills / 官方博客 / 开发者热榜）</h2>
+              <div style="font-size:12.5px;color:var(--muted)">最近采集时间：<code>${escapeHtml(feeds.fetched_at)}</code> · 共 ${feeds.items?.length || 0} 条鲜活条目</div>
+            </div>
+            <button class="btn btn-primary" onclick="triggerLiveFetch()">🔄 立即刷新实时数据源</button>
+          </div>
+
+          <div class="pill-bar">
+            <button class="pill ${state.livePlatformFilter === 'all' ? 'active' : ''}" onclick="state.livePlatformFilter='all';render()">全部来源 (${feeds.items?.length || 0})</button>
+            <button class="pill ${state.livePlatformFilter === 'Official' ? 'active' : ''}" onclick="state.livePlatformFilter='Official';render()">🏛️ 官方实验室博客</button>
+            <button class="pill ${state.livePlatformFilter === 'Papers' ? 'active' : ''}" onclick="state.livePlatformFilter='Papers';render()">📄 HuggingFace 热门论文</button>
+            <button class="pill ${state.livePlatformFilter === 'YouTube' ? 'active' : ''}" onclick="state.livePlatformFilter='YouTube';render()">▶️ YouTube 深度频道最新视频</button>
+            <button class="pill ${state.livePlatformFilter === 'GitHub' ? 'active' : ''}" onclick="state.livePlatformFilter='GitHub';render()">🛠️ GitHub MCP & Agent Skills</button>
+            <button class="pill ${state.livePlatformFilter === 'Community' ? 'active' : ''}" onclick="state.livePlatformFilter='Community';render()">💬 Hacker News 热议</button>
+          </div>
+
+          ${items.length === 0 ? `<p style="color:var(--muted)">当前筛选下暂无条目，可点击右上角「立即刷新实时数据源」重新拉取。</p>` : `
+            <div class="grid-3">
+              ${items.map(it => `
+                <div class="info-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                      <span class="badge badge-primary">${escapeHtml(it.source)}</span>
+                      <span style="font-size:11.5px;color:var(--muted)">${escapeHtml(it.meta)}</span>
+                    </div>
+                    <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="font-weight:700;font-size:14.5px;display:block;margin-bottom:8px;line-height:1.4;">
+                      ${escapeHtml(it.title)} ↗
+                    </a>
+                    <div style="font-size:12.5px;color:var(--muted);">${escapeHtml(it.summary)}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderCompassTab() {
+      const filtered = MODEL_COMPASS.filter(m => state.compassFilter === "all" || m.tags.includes(state.compassFilter));
+      return `
+        <div class="content-card">
+          <h2 style="margin-top:0;font-size:21px;">🏛️ 2026 年末全球权威 AI 实验室与工具选型罗盘</h2>
+          <p style="font-size:13.5px;color:var(--muted);margin-top:-6px;margin-bottom:16px;">按你手头的任务场景点击筛选，一秒找到最对口的模型或创意工作台：</p>
+          <div class="pill-bar">
+            <button class="pill ${state.compassFilter === 'all' ? 'active' : ''}" onclick="state.compassFilter='all';render()">全部王牌阵营 (${MODEL_COMPASS.length})</button>
+            <button class="pill ${state.compassFilter === 'agent' ? 'active' : ''}" onclick="state.compassFilter='agent';render()">🧠 深度推理 / 编程 / 智能体</button>
+            <button class="pill ${state.compassFilter === 'video' ? 'active' : ''}" onclick="state.compassFilter='video';render()">🎬 4K 音画视频 & 无限画布工作台</button>
+            <button class="pill ${state.compassFilter === 'image' ? 'active' : ''}" onclick="state.compassFilter='image';render()">🎨 分层生图与商业视觉</button>
+            <button class="pill ${state.compassFilter === 'open' ? 'active' : ''}" onclick="state.compassFilter='open';render()">🔓 高性价比 & 开源权重</button>
+            <button class="pill ${state.compassFilter === 'world' ? 'active' : ''}" onclick="state.compassFilter='world';render()">🌍 3D 物理建模 & 实时世界模型</button>
+          </div>
+          <div class="grid-3">
+            ${filtered.map(item => `
+              <div class="info-card">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <span style="font-size:12px;color:var(--muted)">${escapeHtml(item.region)}</span>
+                    <span class="badge badge-success">${escapeHtml(item.badge)}</span>
+                  </div>
+                  <div style="font-size:17px;font-weight:700;margin-bottom:4px;">${escapeHtml(item.org)}</div>
+                  <div style="font-size:12.5px;color:var(--primary);font-weight:600;margin-bottom:10px;">代表作：${escapeHtml(item.models)}</div>
+                  <div style="font-size:13px;color:var(--muted);line-height:1.6;">${escapeHtml(item.desc)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPatchesTab() {
+      const hist = state.data.patch_history || [];
+      return `
+        <div class="content-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;">
+            <div>
+              <h2 style="margin:0;font-size:21px;">🔄 《AI 领域学习手册》活体演进修补时间线</h2>
+              <div style="font-size:13px;color:var(--muted)">每一次重磅模型发布与范式突破，都会自动变成对应章节底部的增量补丁，让手册像树一样持续生长</div>
+            </div>
+            <button class="btn btn-primary" onclick="openPatchModal()">➕ 手动新增一条知识补丁</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${hist.map(p => `
+              <div class="info-card" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px;">
+                <div style="flex:1;min-width:260px;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                    <span class="badge badge-success">📅 ${escapeHtml(p.date)}</span>
+                    <span class="badge badge-primary">章节 ${escapeHtml(p.chapter_id)} · ${escapeHtml(p.chapter_file)}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:15px;margin-bottom:4px;">${escapeHtml(p.title)}</div>
+                  <div style="font-size:13.5px;color:var(--muted)">${escapeHtml(p.content)}</div>
+                </div>
+                <button class="btn" onclick="state.tab='handbook';state.activeChapterId='${p.chapter_id}';updateNavTabs();render();">跳转阅读该章 ➔</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      if (state.searchQuery) {
+        renderSearchOverlay();
+        return;
+      }
+      const container = document.getElementById("mainContainer");
+      if (state.tab === "handbook") container.innerHTML = renderHandbookTab();
+      else if (state.tab === "daily") container.innerHTML = renderDailyTab();
+      else if (state.tab === "live") container.innerHTML = renderLiveTab();
+      else if (state.tab === "compass") container.innerHTML = renderCompassTab();
+      else if (state.tab === "patches") container.innerHTML = renderPatchesTab();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
